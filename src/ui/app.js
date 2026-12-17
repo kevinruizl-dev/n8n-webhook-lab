@@ -243,7 +243,9 @@ export function initApp() {
     saveHistory(history);
     render();
     $("sendButton").disabled = false;
-    $("messageInput").focus();
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      $("messageInput").focus();
+    }
   }
 
   function exportChat() {
@@ -424,6 +426,57 @@ export function initApp() {
     }
   });
 
+  function syncViewport() {
+    const root = document.documentElement;
+    const isMobile = window.matchMedia("(max-width: 700px)").matches;
+    const vv = window.visualViewport;
+    if (!isMobile || !vv) {
+      root.style.removeProperty("--vv-height");
+      root.style.removeProperty("--vv-top");
+      return;
+    }
+    const isEditing = document.activeElement === $("messageInput");
+    const keyboardOpen = vv.height < window.innerHeight - 80;
+    if (isEditing || keyboardOpen) {
+      root.style.setProperty("--vv-height", `${vv.height}px`);
+      root.style.setProperty("--vv-top", `${vv.offsetTop}px`);
+    } else {
+      root.style.setProperty("--vv-height", "100dvh");
+      root.style.setProperty("--vv-top", "0px");
+    }
+    if (window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+    if (isEditing) {
+      const chat = $("chat");
+      chat.scrollTop = chat.scrollHeight;
+    }
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncViewport);
+    window.visualViewport.addEventListener("scroll", syncViewport);
+  }
+  window.addEventListener("resize", syncViewport);
+  $("messageInput").addEventListener("focusin", () => {
+    setTimeout(syncViewport, 120);
+  });
+  $("messageInput").addEventListener("focusout", () => {
+    setTimeout(syncViewport, 120);
+  });
+  document.querySelectorAll(".chat-head, .composer").forEach((el) => {
+    el.addEventListener(
+      "touchmove",
+      (event) => {
+        if (window.matchMedia("(max-width: 700px)").matches) {
+          event.preventDefault();
+        }
+      },
+      { passive: false },
+    );
+  });
+
+  syncViewport();
   render();
   if ((!config.name || !config.contact) && !history.length) {
     setTimeout(openSettings, 300);
