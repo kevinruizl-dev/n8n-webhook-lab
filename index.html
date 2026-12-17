@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#075e54" />
+    <title>Simulador de WhatsApp · n8n</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="side-head">
+          <div class="brand"><span class="brand-mark">◉</span>Webhook Lab</div>
+          <button
+            class="icon-btn"
+            id="settingsTop"
+            title="Configuración"
+            aria-label="Configuración"
+          >
+            ⚙
+          </button>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="avatar">?</div>
+          <h1 id="profileName">Sin nombre</h1>
+          <div class="subtle" id="profileId">+503 7000 1234</div>
+          <div class="profile-row">
+            <span class="subtle">Canal activo</span
+            ><span class="channel-pill">WhatsApp</span>
+          </div>
+        </div>
+        <div class="side-info">
+          <strong>Simulador de webhook</strong>Envía mensajes de prueba con una
+          estructura entrante compatible con WhatsApp Cloud API. Las respuestas
+          de n8n se mostrarán en esta conversación.
+        </div>
+        <div class="side-info">
+          <strong>Conexión</strong
+          ><span id="connectionSummary"
+            >Configura la URL del webhook para comenzar.</span
+          >
+        </div>
+        <div class="side-bottom">
+          <button class="secondary" id="inspectLatest">
+            ⌕ &nbsp;Último intercambio</button
+          ><button class="secondary" id="exportChat">
+            ↓ &nbsp;Exportar chat JSON</button
+          ><button class="danger" id="clearHistory">Borrar historial</button>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="chat-head">
+          <div class="contact">
+            <div class="mini-avatar" id="miniAvatar">?</div>
+            <div>
+              <div class="contact-name" id="headerName">Sin nombre</div>
+              <div class="contact-status" id="headerStatus">
+                Simulador · WhatsApp
+              </div>
+            </div>
+          </div>
+          <div class="head-actions">
+            <button
+              class="icon-btn"
+              id="inspectHead"
+              title="Inspeccionar último intercambio"
+              aria-label="Inspeccionar"
+            >
+              { }</button
+            ><button
+              class="icon-btn"
+              id="settingsHead"
+              title="Configuración"
+              aria-label="Configuración"
+            >
+              ⚙
+            </button>
+          </div>
+        </header>
+        <section class="chat" id="chat" aria-live="polite"></section>
+        <form class="composer" id="composer">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Escribe un mensaje de prueba"
+            aria-label="Mensaje"
+          ></textarea
+          ><button
+            class="send"
+            id="sendButton"
+            aria-label="Enviar"
+            title="Enviar"
+          >
+            ➤
+          </button>
+        </form>
+        <div class="hint">
+          Enter para enviar · Shift + Enter para nueva línea
+        </div>
+      </main>
+    </div>
+    <dialog id="settingsDialog">
+      <div class="modal-head">
+        <h2>Configuración del simulador</h2>
+        <button class="icon-btn close-dialog" aria-label="Cerrar">×</button>
+      </div>
+      <form id="settingsForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="profileNameInput">Nombre del contacto</label
+            ><input
+              id="profileNameInput"
+              maxlength="80"
+              placeholder="Ej. Ana Pérez"
+            />
+          </div>
+          <div class="field">
+            <label for="profileIdInput">Número o ID simulado</label
+            ><input
+              id="profileIdInput"
+              maxlength="40"
+              placeholder="+503 7000 1234"
+            />
+          </div>
+          <div class="env-toggle">
+            <label class="check"
+              ><input type="checkbox" id="toggleEnvConfig" /><span
+                >Activar configuración de entorno</span
+              ></label
+            >
+            <div class="check-desc">
+              Muestra canal, método HTTP, reemplazo opcional de URL, headers y
+              opciones del payload.
+            </div>
+          </div>
+          <div id="envConfigSection" class="env-section" hidden>
+            <div class="two-col">
+              <div class="field">
+                <label for="channelInput">Canal</label
+                ><select id="channelInput">
+                  <option value="whatsapp">WhatsApp</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="httpMethod">Método HTTP</label
+                ><select id="httpMethod">
+                  <option>POST</option>
+                  <option>PUT</option>
+                  <option>PATCH</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="webhookOverride"
+                >Reemplazar URL del webhook (opcional)</label
+              ><input
+                id="webhookOverride"
+                type="url"
+                autocomplete="off"
+                placeholder="Vacío = usar valor del .env"
+              /><small
+                >Déjalo vacío para usar la URL definida en .env. La URL actual
+                no se muestra.</small
+              >
+            </div>
+            <div class="field">
+              <label for="headersInput">Headers adicionales (JSON)</label
+              ><textarea
+                id="headersInput"
+                spellcheck="false"
+                placeholder='{&#10;  "X-Sim-Mode": "true"&#10;}'
+              ></textarea
+              ><small
+                >Se envían junto al Content-Type application/json. No guardes
+                aquí credenciales reales en un equipo compartido.</small
+              >
+            </div>
+            <label class="check"
+              ><input type="checkbox" id="includeSimulation" /><span
+                >Incluir <code>simulation: true</code> en el payload</span
+              ></label
+            >
+            <div class="check-desc">
+              Se añade en el nivel raíz, fuera de <code>entry</code>, para
+              conservar intacta la estructura estándar.
+            </div>
+            <label class="check"
+              ><input type="checkbox" id="includeMetadata" /><span
+                >Incluir metadatos auxiliares</span
+              ></label
+            >
+            <div class="check-desc">
+              Agrega un objeto <code>simulator</code> raíz con información de
+              prueba y el canal.
+            </div>
+            <p class="note">
+              La configuración se guarda solo en este navegador mediante
+              localStorage. Los adaptadores de canal están separados para
+              facilitar futuras integraciones.
+            </p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="secondary close-dialog">Cancelar</button
+          ><button type="submit" class="secondary primary">
+            Guardar configuración
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="inspectorDialog" class="inspector">
+      <div class="modal-head">
+        <h2>Inspector de intercambio</h2>
+        <button class="icon-btn close-dialog" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-tabs">
+          <button class="tab active" data-pane="request">Payload enviado</button
+          ><button class="tab" data-pane="response">Respuesta de n8n</button>
+        </div>
+        <div class="inspect-meta" id="inspectMeta">
+          Aún no se ha enviado ningún mensaje.
+        </div>
+        <pre class="inspect-json" id="inspectJson">No hay datos todavía.</pre>
+      </div>
+      <div class="modal-foot">
+        <button class="secondary" id="copyInspect">Copiar JSON</button
+        ><button class="secondary close-dialog">Cerrar</button>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
