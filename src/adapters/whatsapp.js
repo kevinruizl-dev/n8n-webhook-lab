@@ -1,8 +1,7 @@
 export const whatsappAdapter = {
   label: "WhatsApp",
   build({ text, config, messageId, timestamp }) {
-    const digits = config.contact.replace(/\D/g, "") || "50370001234";
-    const phoneNumberId = digits;
+    const digits = (config.contact || "").replace(/\D/g, "");
     const payload = {
       object: "whatsapp_business_account",
       entry: [
@@ -15,7 +14,7 @@ export const whatsappAdapter = {
                 messaging_product: "whatsapp",
                 metadata: {
                   display_phone_number: config.contact,
-                  phone_number_id: phoneNumberId,
+                  phone_number_id: digits,
                 },
                 contacts: [
                   { profile: { name: config.name }, wa_id: digits },

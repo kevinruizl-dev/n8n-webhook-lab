@@ -2,28 +2,40 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#075e54" />
     <title>Simulador de WhatsApp · n8n</title>
   </head>
   <body>
     <div class="app">
-      <aside class="sidebar">
+      <aside class="sidebar" id="sidebar">
         <div class="side-head">
           <div class="brand"><span class="brand-mark">◉</span>Webhook Lab</div>
-          <button
-            class="icon-btn"
-            id="settingsTop"
-            title="Configuración"
-            aria-label="Configuración"
-          >
-            ⚙
-          </button>
+          <div class="side-head-actions">
+            <button
+              class="icon-btn"
+              id="settingsTop"
+              title="Configuración"
+              aria-label="Configuración"
+            >
+              ⚙</button
+            ><button
+              class="icon-btn mobile-only"
+              id="closeSidebar"
+              title="Cerrar menú"
+              aria-label="Cerrar menú"
+            >
+              ×
+            </button>
+          </div>
         </div>
         <div class="profile">
           <div class="avatar" id="avatar">?</div>
           <h1 id="profileName">Sin nombre</h1>
-          <div class="subtle" id="profileId">+503 7000 1234</div>
+          <div class="subtle" id="profileId">Sin número</div>
           <div class="profile-row">
             <span class="subtle">Canal activo</span
             ><span class="channel-pill">WhatsApp</span>
@@ -48,8 +60,19 @@
           ><button class="danger" id="clearHistory">Borrar historial</button>
         </div>
       </aside>
+      <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
       <main class="main">
         <header class="chat-head">
+          <button
+            class="icon-btn mobile-only"
+            id="menuToggle"
+            title="Abrir menú"
+            aria-label="Abrir menú"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
           <div class="contact">
             <div class="mini-avatar" id="miniAvatar">?</div>
             <div>
@@ -119,7 +142,7 @@
             ><input
               id="profileIdInput"
               maxlength="40"
-              placeholder="+503 7000 1234"
+              placeholder="Ej. +503 7000 0000"
             />
           </div>
           <div class="env-toggle">

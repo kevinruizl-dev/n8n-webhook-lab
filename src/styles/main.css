@@ -51,6 +51,15 @@ body {
   align-items: center;
   justify-content: space-between;
 }
+.side-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mobile-only,
+.sidebar-backdrop {
+  display: none;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -538,30 +547,167 @@ dialog::backdrop {
 @media (max-width: 700px) {
   body {
     padding: 0;
+    place-items: stretch;
   }
   .app {
+    width: 100%;
     height: 100dvh;
-    min-height: 450px;
+    min-height: 0;
     border-radius: 0;
     grid-template-columns: 1fr;
+    box-shadow: none;
+  }
+  .mobile-only {
+    display: grid;
+    place-items: center;
+    flex: none;
   }
   .sidebar {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(320px, 86vw);
+    height: 100dvh;
+    background: #fff;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 12px 36px #14202744;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #14202766;
+    z-index: 30;
+  }
+  .sidebar-backdrop[hidden] {
     display: none;
   }
+  .side-head {
+    height: auto;
+    min-height: 60px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px max(18px, env(safe-area-inset-left));
+  }
+  .profile,
+  .side-info {
+    padding-left: max(18px, env(safe-area-inset-left));
+  }
+  .side-bottom {
+    flex-direction: column;
+    padding: 14px 16px max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .side-bottom .secondary,
+  .side-bottom .danger {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .chat-head #menuToggle {
+    width: 40px;
+    height: 40px;
+  }
   .chat-head {
-    padding: 0 13px;
+    height: auto;
+    min-height: 60px;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+  .contact {
+    flex: 1;
+    overflow: hidden;
+  }
+  .mini-avatar {
+    flex: none;
+  }
+  .contact-name,
+  .contact-status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .head-actions {
+    flex: none;
+    gap: 4px;
+  }
+  .head-actions .icon-btn {
+    width: 40px;
+    height: 40px;
   }
   .chat {
-    padding: 18px 12px;
+    padding: 14px max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
+    gap: 8px;
   }
   .bubble {
     max-width: 88%;
+    padding: 9px 11px 7px;
+  }
+  .bubble-actions {
+    position: static;
+    justify-content: flex-end;
+    opacity: 0.9;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+  .tiny-btn {
+    padding: 4px 8px;
+    font-size: 11px;
   }
   .composer {
-    padding: 9px;
+    padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
   }
-  .head-actions .icon-btn {
-    width: 34px;
+  .composer textarea {
+    font-size: 16px;
+    min-height: 42px;
+    padding: 10px 12px;
+  }
+  .send {
+    flex: none;
+  }
+  .hint {
+    display: none;
+  }
+  .toast {
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+  dialog,
+  .inspector {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .modal-head {
+    padding: 14px 16px;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    max-height: calc(92dvh - 128px);
+  }
+  .modal-foot {
+    padding: 12px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .modal-foot .secondary {
+    flex: 1;
+    min-height: 42px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+  .inspect-json {
+    max-height: 52dvh;
+    font-size: 11px;
   }
   .two-col {
     grid-template-columns: 1fr;

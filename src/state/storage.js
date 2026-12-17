@@ -10,7 +10,7 @@ export const ENV_WEBHOOK_URL = (
 
 export const defaults = {
   name: "",
-  contact: "+503 7000 1234",
+  contact: "",
   channel: "whatsapp",
   webhookOverride: "",
   method: "POST",

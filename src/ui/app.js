@@ -2,7 +2,6 @@ import { adapters } from "../adapters/index.js";
 import { parseHeaders, sendWebhook } from "../services/webhookClient.js";
 import {
   clearStoredHistory,
-  defaults,
   ENV_WEBHOOK_URL,
   loadConfig,
   loadHistory,
@@ -39,7 +38,7 @@ export function initApp() {
     $("headerName").textContent = displayName;
     $("avatar").textContent = initial;
     $("miniAvatar").textContent = initial;
-    $("profileId").textContent = config.contact || defaults.contact;
+    $("profileId").textContent = (config.contact || "").trim() || "Sin número";
     $("headerStatus").textContent =
       `Simulador · ${adapters[config.channel]?.label || config.channel}`;
     const hasOverride = config.envConfig && (config.webhookOverride || "").trim();
@@ -81,14 +80,10 @@ export function initApp() {
 
   function render() {
     const chat = $("chat");
-    if (!history.length) {
-      chat.innerHTML =
-        '<div class="day-label">HOY</div><div class="empty"><strong>Conversación de prueba</strong>Configura tu webhook de n8n y envía un mensaje para iniciar.</div>';
-    } else {
-      chat.innerHTML =
-        '<div class="day-label">HOY</div>' +
-        history.map(bubbleMarkup).join("");
-    }
+    const body = history.length
+      ? history.map(bubbleMarkup).join("")
+      : '<div class="empty"><strong>Conversación de prueba</strong>Configura tu webhook de n8n y envía un mensaje para iniciar.</div>';
+    chat.innerHTML = `<div class="day-label">HOY</div>${body}`;
     chat.scrollTop = chat.scrollHeight;
     syncProfile();
   }
@@ -147,6 +142,12 @@ export function initApp() {
     const adapter = adapters[config.channel];
     if (!adapter) {
       showToast("Este canal aún no tiene un adaptador.");
+      return;
+    }
+
+    if (!(config.contact || "").trim()) {
+      showToast("Añade un número o ID simulado en Configuración.");
+      openSettings();
       return;
     }
 
@@ -215,12 +216,21 @@ export function initApp() {
 
     if (!result.ok) {
       outgoing.status = "error";
-      outgoing.text = text;
+      if (result.errorText) {
+        history.push({
+          id: createMessageId("err-"),
+          direction: "in",
+          sender: "Error de conexión",
+          text: result.errorText,
+          time: Date.now(),
+          status: "error",
+        });
+      }
     } else {
       outgoing.status = "entregado";
       if (result.reply) {
         history.push({
-          id: `reply-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`,
+          id: createMessageId("reply-"),
           direction: "in",
           sender: "n8n",
           text: result.reply,
@@ -234,19 +244,6 @@ export function initApp() {
     render();
     $("sendButton").disabled = false;
     $("messageInput").focus();
-
-    if (result.errorText) {
-      history.push({
-        id: `err-${Date.now()}`,
-        direction: "in",
-        sender: "Error de conexión",
-        text: result.errorText,
-        time: Date.now(),
-        status: "error",
-      });
-      saveHistory(history);
-      render();
-    }
   }
 
   function exportChat() {
@@ -301,7 +298,7 @@ export function initApp() {
     }
     const nextConfig = {
       name: $("profileNameInput").value.trim(),
-      contact: $("profileIdInput").value.trim() || defaults.contact,
+      contact: $("profileIdInput").value.trim(),
       channel,
       webhookOverride: $("webhookOverride").value.trim(),
       method: $("httpMethod").value,
@@ -327,14 +324,39 @@ export function initApp() {
     setEnvSectionOpen(event.target.checked);
   });
 
-  ["settingsTop", "settingsHead"].forEach((id) =>
-    $(id).addEventListener("click", () => openSettings()),
-  );
-  $("inspectLatest").addEventListener("click", () => openInspector());
+  function setSidebarOpen(open) {
+    const isOpen = !!open;
+    $("sidebar").classList.toggle("open", isOpen);
+    $("sidebarBackdrop").hidden = !isOpen;
+    $("menuToggle").setAttribute("aria-expanded", String(isOpen));
+  }
+
+  $("menuToggle").addEventListener("click", () => setSidebarOpen(true));
+  $("closeSidebar").addEventListener("click", () => setSidebarOpen(false));
+  $("sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("sidebar").classList.contains("open")) {
+      setSidebarOpen(false);
+    }
+  });
+
+  $("settingsTop").addEventListener("click", () => {
+    setSidebarOpen(false);
+    openSettings();
+  });
+  $("settingsHead").addEventListener("click", () => openSettings());
+  $("inspectLatest").addEventListener("click", () => {
+    setSidebarOpen(false);
+    openInspector();
+  });
   $("inspectHead").addEventListener("click", () => openInspector());
-  $("exportChat").addEventListener("click", exportChat);
+  $("exportChat").addEventListener("click", () => {
+    setSidebarOpen(false);
+    exportChat();
+  });
 
   $("clearHistory").addEventListener("click", () => {
+    setSidebarOpen(false);
     if (!history.length) {
       showToast("El historial ya está vacío.");
       return;
@@ -402,9 +424,8 @@ export function initApp() {
     }
   });
 
-  syncProfile();
   render();
-  if (!config.name && !history.length) {
+  if ((!config.name || !config.contact) && !history.length) {
     setTimeout(openSettings, 300);
   }
 }
